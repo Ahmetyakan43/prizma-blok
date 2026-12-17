@@ -1,0 +1,10 @@
+import os
+d = os.path.dirname(os.path.abspath(__file__))
+r = lambda p: open(os.path.join(d, p), encoding='utf-8').read()
+shell = r('src/shell.html')
+levels = r('src/levels.js')
+game = r('src/game.js')
+assert '</script' not in (levels + game).lower()
+out = shell.replace('/*LEVELS*/', levels, 1).replace('/*GAME*/', game, 1)
+open(os.path.join(d, 'index.html'), 'w', encoding='utf-8').write(out)
+print('boyut', len(out) // 1024, 'KB,', 'bolum sayisi:', levels.count("ad: '"))

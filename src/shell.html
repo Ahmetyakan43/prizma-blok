@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0e26">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<title>Prizma Blok</title>
+<meta name="claude:search" content="Prizma Blok is a mobile-first block puzzle game similar to Block Blast. Drag colourful pieces onto an 8x8 board and fill rows and columns to clear them. It has a level mode with goals, walls, ice, gems and move limits, plus an endless mode. Bright, glossy blocks on a themed gradient background.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;user-select:none;-webkit-user-select:none;
+ font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:#fff;background:#0a0e26}
+body{background:linear-gradient(#1b2352,#0a0e26);transition:background .5s}
+#c{position:fixed;inset:0;width:100%;height:100%;display:block}
+#top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top) + 8px) 12px 6px;pointer-events:none}
+#bar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+#bar .l{display:flex;gap:8px;pointer-events:auto}
+#bar .r{text-align:right}
+.ib{width:42px;height:42px;border-radius:14px;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:20px;line-height:1;cursor:pointer;
+ display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px)}
+.ib:active{transform:scale(.92);background:rgba(255,255,255,.22)}
+small{display:block;font-size:11px;letter-spacing:.14em;opacity:.65;font-weight:700}
+.sc{text-align:center}
+.sc b{font-size:34px;font-weight:800;line-height:1.05;text-shadow:0 2px 12px rgba(0,0,0,.4)}
+.r b{font-size:20px;font-weight:800}
+#goal{margin-top:8px;display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700}
+#goal .nm{white-space:nowrap;opacity:.85}
+#goal .pg{flex:1;height:12px;border-radius:8px;background:rgba(255,255,255,.14);overflow:hidden;position:relative}
+#goal .pg i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:8px;background:linear-gradient(90deg,#ffd54a,#ff8a3d);transition:width .35s}
+#goal .tx{white-space:nowrap;min-width:64px;text-align:right}
+.ov{position:fixed;inset:0;display:none;align-items:center;justify-content:center;flex-direction:column;background:rgba(6,9,24,.82);backdrop-filter:blur(8px);z-index:5;padding:20px}
+.ov.show{display:flex;animation:fi .25s}
+@keyframes fi{from{opacity:0}to{opacity:1}}
+.card{background:linear-gradient(#232b63,#161c45);border:1px solid rgba(255,255,255,.14);border-radius:26px;padding:26px 26px 22px;width:min(88vw,360px);text-align:center;box-shadow:0 20px 60px rgba(0,0,0,.5)}
+.card h1{margin:0 0 4px;font-size:34px;letter-spacing:.04em;background:linear-gradient(90deg,#ff6b8b,#ffd54a,#4dd4ff,#d17bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.card h2{margin:0 0 6px;font-size:26px}
+.card p{margin:4px 0 14px;opacity:.78;font-size:15px;line-height:1.4}
+.btn{display:block;width:100%;margin:10px 0 0;padding:15px;border:0;border-radius:16px;font-size:18px;font-weight:800;color:#1a1030;cursor:pointer;
+ background:linear-gradient(#ffe066,#ffa94d);box-shadow:0 5px 0 #b86f1d}
+.btn.s{background:linear-gradient(#cfd6ff,#8f9bff);box-shadow:0 5px 0 #5560c4}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #b86f1d}
+.btn.s:active{box-shadow:0 2px 0 #5560c4}
+.stars{font-size:44px;letter-spacing:6px;margin:4px 0 8px;color:#ffd54a;text-shadow:0 3px 14px rgba(255,200,0,.5)}
+.stars .off{color:rgba(255,255,255,.2);text-shadow:none}
+#lv{overflow:auto;touch-action:pan-y;justify-content:flex-start;padding-top:calc(env(safe-area-inset-top) + 18px)}
+#lv h2{margin:6px 0 14px;font-size:26px}
+#lg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;width:min(92vw,420px);padding-bottom:30px}
+.lb{aspect-ratio:1;border:0;border-radius:18px;background:linear-gradient(#3a46a0,#232b6b);color:#fff;font-size:24px;font-weight:800;cursor:pointer;
+ display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;box-shadow:0 4px 0 #141a45}
+.lb small{font-size:12px;letter-spacing:.05em;color:#ffd54a;opacity:1}
+.lb:disabled{background:#1a2050;color:rgba(255,255,255,.3);box-shadow:none;cursor:default}
+.lb:active:not(:disabled){transform:translateY(2px)}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div id="top">
+  <div id="bar">
+    <div class="l"><button class="ib" id="bm" title="Menü">☰</button><button class="ib" id="br" title="Yeniden başlat">↻</button><button class="ib" id="bs" title="Ses">🔊</button></div>
+    <div class="sc"><small>SKOR</small><b id="sc">0</b></div>
+    <div class="r"><small>REKOR</small><b id="bt">0</b></div>
+  </div>
+  <div id="goal"><span class="nm" id="gn"></span><span class="pg"><i id="gb"></i></span><span class="tx" id="gt"></span></div>
+</div>
+
+<div class="ov show" id="menu">
+  <div class="card">
+    <h1>PRİZMA BLOK</h1>
+    <p>Parçaları sürükle, satırları doldur, bölümleri geç!</p>
+    <button class="btn" id="mLv">Bölümler</button>
+    <button class="btn s" id="mEn">Sonsuz Mod</button>
+  </div>
+</div>
+
+<div class="ov" id="lv">
+  <h2>Bölümler</h2>
+  <div id="lg"></div>
+  <button class="btn s" id="lBack" style="width:min(92vw,420px);margin-bottom:24px">Geri</button>
+</div>
+
+<div class="ov" id="res">
+  <div class="card">
+    <h2 id="rT"></h2>
+    <div class="stars" id="rS"></div>
+    <p id="rP"></p>
+    <button class="btn" id="rA"></button>
+    <button class="btn s" id="rB"></button>
+    <button class="btn s" id="rC"></button>
+  </div>
+</div>
+
+<script>
+/*LEVELS*/
+</script>
+<script>
+/*GAME*/
+</script>
+</body>
+</html>

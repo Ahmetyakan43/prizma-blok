@@ -1,0 +1,9 @@
+{
+  "appId": "com.prizmablok.game",
+  "appName": "Prizma Blok",
+  "webDir": "www",
+  "backgroundColor": "#0e1330",
+  "loggingBehavior": "production",
+  "server": { "androidScheme": "https" },
+  "android": { "loggingBehavior": "production" }
+}
